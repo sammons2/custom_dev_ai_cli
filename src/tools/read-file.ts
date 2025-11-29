@@ -2,6 +2,9 @@ import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
 import { readFile } from 'node:fs/promises';
 import { resolve, relative } from 'node:path';
+import { encode } from 'gpt-tokenizer';
+
+const MAX_TOKENS = 8000;
 
 // Detect if a file is binary based on extension
 function isBinaryFile(filePath: string): boolean {
@@ -36,7 +39,7 @@ function validatePath(filePath: string): { valid: boolean; error?: string } {
 
 export const readFileTool = createTool({
   id: 'read-file',
-  description: 'Read one or more files from the current working directory. Supports text and binary files.',
+  description: 'Read one or more files from the current working directory. Supports text and binary files. For large files (>8000 tokens), use read-large-file tool instead.',
   inputSchema: z.object({
     filePaths: z.array(z.string()).describe('Array of file paths to read (relative to CWD)')
   }),
@@ -45,22 +48,20 @@ export const readFileTool = createTool({
       path: z.string(),
       content: z.string(),
       encoding: z.enum(['utf8', 'base64']),
+      tokenCount: z.number(),
+      tooLarge: z.boolean(),
       success: z.boolean(),
       error: z.string().optional()
     }))
   }),
-  execute: async ({ context, writer }) => {
+  execute: async ({ context }) => {
     const { filePaths } = context;
 
     // Render the action
     const fileList = filePaths.join(', ');
     const displayText = `Reading file${filePaths.length > 1 ? 's' : ''}: ${fileList}`;
 
-    if (writer) {
-      await writer.write({ type: 'text-delta', textDelta: `\n🔧 ${displayText}\n` });
-    } else {
-      console.log(`\n🔧 ${displayText}\n`);
-    }
+    console.log(`\n🔧 ${displayText}\n`);
 
     const results = [];
 
@@ -72,6 +73,8 @@ export const readFileTool = createTool({
           path: filePath,
           content: '',
           encoding: 'utf8' as const,
+          tokenCount: 0,
+          tooLarge: false,
           success: false,
           error: validation.error
         });
@@ -90,23 +93,43 @@ export const readFileTool = createTool({
             path: filePath,
             content,
             encoding: 'base64' as const,
+            tokenCount: 0, // Token count not applicable for binary
+            tooLarge: false,
             success: true
           });
         } else {
           // Read as UTF-8 text
           const content = await readFile(absolutePath, 'utf-8');
-          results.push({
-            path: filePath,
-            content,
-            encoding: 'utf8' as const,
-            success: true
-          });
+          const tokenCount = encode(content).length;
+
+          if (tokenCount > MAX_TOKENS) {
+            // File too large - return message directing to read-large-file
+            results.push({
+              path: filePath,
+              content: `File "${filePath}" is too large (${tokenCount} tokens). Use the "read-large-file" tool with your intent/question to query this file.`,
+              encoding: 'utf8' as const,
+              tokenCount,
+              tooLarge: true,
+              success: true
+            });
+          } else {
+            results.push({
+              path: filePath,
+              content,
+              encoding: 'utf8' as const,
+              tokenCount,
+              tooLarge: false,
+              success: true
+            });
+          }
         }
       } catch (error) {
         results.push({
           path: filePath,
           content: '',
           encoding: 'utf8' as const,
+          tokenCount: 0,
+          tooLarge: false,
           success: false,
           error: error instanceof Error ? error.message : 'Unknown error'
         });

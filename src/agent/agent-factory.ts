@@ -1,4 +1,5 @@
 import { Agent } from '@mastra/core/agent';
+import type { Memory } from '@mastra/memory';
 import type { AppConfig } from '../config/types.js';
 import type { MastraTool } from '../tools/types.js';
 
@@ -6,7 +7,8 @@ export class AgentFactory {
   constructor(
     private config: AppConfig,
     private tools: MastraTool[],
-    private context: string
+    private context: string,
+    private memory?: Memory
   ) {}
 
   create(): Agent {
@@ -15,7 +17,8 @@ export class AgentFactory {
       name: this.config.appName,
       instructions,
       model: this.config.llm,
-      tools: this.convertToMastraTools(this.tools)
+      tools: this.convertToMastraTools(this.tools),
+      memory: this.memory
     });
   }
 

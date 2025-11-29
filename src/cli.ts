@@ -8,7 +8,11 @@ import { CLIApp } from './cli/cli-app.js';
 import { readFileTool } from './tools/read-file.js';
 import { writeFileTool } from './tools/write-file.js';
 import { bashTool } from './tools/bash.js';
+import { createReadLargeFileTool } from './tools/read-large-file.js';
 import { createInterface } from 'node:readline/promises';
+import { mkdir } from 'node:fs/promises';
+import { Memory } from '@mastra/memory';
+import { LibSQLStore } from '@mastra/libsql';
 
 async function main() {
   const args = process.argv.slice(2);
@@ -26,6 +30,10 @@ async function main() {
     console.log('  -h, --help       Show help');
     console.log('\nInteractive commands:');
     console.log('  /help            Show available commands');
+    console.log('  /save <name>     Save current session');
+    console.log('  /load <name>     Load a saved session');
+    console.log('  /list            List saved sessions');
+    console.log('  /clear           Clear current session');
     console.log('  /tools           List available tools');
     console.log('  /exit            Exit the program');
     console.log('\nConfiguration:');
@@ -43,14 +51,27 @@ async function main() {
     return;
   }
   const config = configLoadResult.config;
+
+  // Ensure config directory exists
+  await mkdir(config.configDir, { recursive: true });
+
   // Initialize services
   const toolCompiler = new ToolCompiler();
   const toolLoader = new ToolLoader(config, toolCompiler);
   const contextLoader = new ContextLoader(config);
 
+  // Initialize memory with LibSQL storage
+  const storage = new LibSQLStore({
+    url: `file:${config.configDir}/memory.db`
+  });
+  const memory = new Memory({ storage });
+
+  // Create tools that need config
+  const readLargeFileTool = createReadLargeFileTool(config.llm);
+
   // Load resources in parallel
   const [builtInTools, dynamicTools, context] = await Promise.all([
-    Promise.resolve([readFileTool, writeFileTool, bashTool]),
+    Promise.resolve([readFileTool, writeFileTool, bashTool, readLargeFileTool]),
     toolLoader.loadAll(),
     contextLoader.load()
   ]);
@@ -59,7 +80,7 @@ async function main() {
   const allTools = [...builtInTools, ...dynamicTools];
 
   // Create agent factory
-  const agentFactory = new AgentFactory(config, allTools, context);
+  const agentFactory = new AgentFactory(config, allTools, context, memory);
 
   // Create CLI app
   const reader = createInterface({
@@ -67,7 +88,7 @@ async function main() {
     output: process.stdout
   });
 
-  const app = new CLIApp(config, agentFactory, reader, allTools);
+  const app = new CLIApp(config, agentFactory, memory, reader, allTools);
 
   // Start application
   try {

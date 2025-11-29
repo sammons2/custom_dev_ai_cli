@@ -39,11 +39,7 @@ export const writeFileTool = createTool({
     // Render the action
     const displayText = `Writing to file: ${filePath}`;
 
-    if (writer) {
-      await writer.write({ type: 'text-delta', textDelta: `\n🔧 ${displayText}\n` });
-    } else {
-      console.log(`\n🔧 ${displayText}\n`);
-    }
+    console.log(`\n🔧 ${displayText}\n`);
 
     // Validate path
     const validation = validatePath(filePath);

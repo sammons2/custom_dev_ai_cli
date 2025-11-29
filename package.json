@@ -62,7 +62,10 @@
   },
   "dependencies": {
     "@mastra/core": "^0.24.5",
+    "@mastra/libsql": "^0.16.3",
+    "@mastra/memory": "^0.15.12",
     "esbuild": "^0.27.0",
+    "gpt-tokenizer": "^3.4.0",
     "zod": "^3.25.76"
   }
 }

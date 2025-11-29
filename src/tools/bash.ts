@@ -19,17 +19,13 @@ export const bashTool = createTool({
     exitCode: z.number().optional(),
     error: z.string().optional()
   }),
-  execute: async ({ context, writer }) => {
+  execute: async ({ context }) => {
     const { command, timeout = 30000 } = context;
 
     // Render the action
     const displayText = `Running command: ${command}`;
 
-    if (writer) {
-      await writer.write({ type: 'text-delta', textDelta: `\n🔧 ${displayText}\n` });
-    } else {
-      console.log(`\n🔧 ${displayText}\n`);
-    }
+    console.log(`\n🔧 ${displayText}\n`);
 
     try {
       const { stdout, stderr } = await execAsync(command, {

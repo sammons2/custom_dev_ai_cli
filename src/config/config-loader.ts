@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { APP_NAME, CONFIG_DIR } from './constants.js';
+import { APP_NAME, getConfigDir } from './constants.js';
 import type { AppConfig } from './types.js';
 
 
@@ -39,12 +39,13 @@ export class ConfigLoader {
       success: true,
       config: {
         appName: APP_NAME,
-        configDir: CONFIG_DIR,
+        configDir: getConfigDir(),
         llm: {
           id: `${envVars.LLM_PROVIDER_ID}/${envVars.LLM_MODEL}`,
           url: envVars.LLM_BASE_URL,
           apiKey: envVars.LLM_API_KEY
-        }
+        },
+        maxTokens: envVars.LLM_MAX_TOKENS ? parseInt(envVars.LLM_MAX_TOKENS, 10) : undefined
       }
     };
   }
@@ -62,7 +63,7 @@ export class ConfigLoader {
     Object.assign(envVars, projectEnv);
 
     // Load user .env (overrides project)
-    const userEnv = this.parseEnvFile(join(CONFIG_DIR, '.env'));
+    const userEnv = this.parseEnvFile(join(getConfigDir(), '.env'));
     Object.assign(envVars, userEnv);
 
     // Process env wins (highest priority)
