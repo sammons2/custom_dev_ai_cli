@@ -17,15 +17,12 @@ export { MCPLoader } from './config/mcp-loader.js';
 // Tools
 export { readFileTool } from './tools/read-file.js';
 export { writeFileTool } from './tools/write-file.js';
+export { bashTool } from './tools/bash.js';
 export { ToolLoader } from './tools/tool-loader.js';
 export { ToolCompiler } from './tools/tool-compiler.js';
 
 // Knowledge/Context
 export { ContextLoader } from './knowledge/context-loader.js';
-
-// Session Management
-export * from './session/types.js';
-export { SessionRepository } from './session/session-repository.js';
 
 // Agent
 export { AgentFactory } from './agent/agent-factory.js';

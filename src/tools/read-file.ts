@@ -49,8 +49,19 @@ export const readFileTool = createTool({
       error: z.string().optional()
     }))
   }),
-  execute: async ({ context }) => {
+  execute: async ({ context, writer }) => {
     const { filePaths } = context;
+
+    // Render the action
+    const fileList = filePaths.join(', ');
+    const displayText = `Reading file${filePaths.length > 1 ? 's' : ''}: ${fileList}`;
+
+    if (writer) {
+      await writer.write({ type: 'text-delta', textDelta: `\n🔧 ${displayText}\n` });
+    } else {
+      console.log(`\n🔧 ${displayText}\n`);
+    }
+
     const results = [];
 
     for (const filePath of filePaths) {

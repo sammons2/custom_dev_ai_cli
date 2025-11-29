@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import type { AppConfig } from '../config/types.js';
-import type { ToolDefinition } from './types.js';
+import type { MastraTool } from './types.js';
 import { ToolCompiler } from './tool-compiler.js';
 
 export class ToolLoader {
@@ -11,7 +11,7 @@ export class ToolLoader {
     private compiler: ToolCompiler
   ) {}
 
-  async loadAll(): Promise<ToolDefinition[]> {
+  async loadAll(): Promise<MastraTool[]> {
     const toolsDir = join(this.config.configDir, 'tools');
 
     // Check if tools directory exists
@@ -28,8 +28,8 @@ export class ToolLoader {
         toolFiles.map(f => this.loadTool(f))
       );
 
-      // Filter out nulls (failed loads) and narrow to ToolDefinition[]
-      return tools.filter((t): t is ToolDefinition => t !== null);
+      // Filter out nulls (failed loads)
+      return tools.filter((t): t is MastraTool => t !== null);
     } catch (error) {
       console.warn(`Warning: Could not load dynamic tools: ${error}`);
       return [];
@@ -49,7 +49,7 @@ export class ToolLoader {
     }
   }
 
-  private async loadTool(filePath: string): Promise<ToolDefinition | null> {
+  private async loadTool(filePath: string): Promise<MastraTool | null> {
     try {
       // Compile the tool
       const compiledPath = await this.compiler.compile(filePath);
@@ -77,19 +77,17 @@ export class ToolLoader {
     }
   }
 
-  private isValidTool(tool: unknown): tool is ToolDefinition {
+  private isValidTool(tool: unknown): tool is MastraTool {
     if (typeof tool !== 'object' || tool === null) {
       return false;
     }
 
-    const t = tool as Partial<ToolDefinition>;
+    const t = tool as Partial<MastraTool>;
 
+    // Mastra tools created with createTool have id and description
     return (
       typeof t.id === 'string' &&
-      typeof t.description === 'string' &&
-      typeof t.execute === 'function' &&
-      t.inputSchema !== undefined &&
-      t.outputSchema !== undefined
+      typeof t.description === 'string'
     );
   }
 }

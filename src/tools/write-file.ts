@@ -33,8 +33,17 @@ export const writeFileTool = createTool({
     path: z.string(),
     error: z.string().optional()
   }),
-  execute: async ({ context }) => {
+  execute: async ({ context, writer }) => {
     const { filePath, content, encoding = 'utf8' } = context;
+
+    // Render the action
+    const displayText = `Writing to file: ${filePath}`;
+
+    if (writer) {
+      await writer.write({ type: 'text-delta', textDelta: `\n🔧 ${displayText}\n` });
+    } else {
+      console.log(`\n🔧 ${displayText}\n`);
+    }
 
     // Validate path
     const validation = validatePath(filePath);

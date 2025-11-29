@@ -1,12 +1,11 @@
 import { Agent } from '@mastra/core/agent';
 import type { AppConfig } from '../config/types.js';
-import type { ToolLike } from '../tools/types.js';
-import { OpenAICompatibleConfig } from '@mastra/core/llm';
+import type { MastraTool } from '../tools/types.js';
 
 export class AgentFactory {
   constructor(
     private config: AppConfig,
-    private tools: ToolLike[],
+    private tools: MastraTool[],
     private context: string
   ) {}
 
@@ -16,7 +15,7 @@ export class AgentFactory {
       name: this.config.appName,
       instructions,
       model: this.config.llm,
-      tools: this.convertToMastraTools(this.tools),
+      tools: this.convertToMastraTools(this.tools)
     });
   }
 
@@ -30,7 +29,7 @@ export class AgentFactory {
     return `${baseInstructions}\n\nContext:\n${this.context}`;
   }
 
-  private convertToMastraTools(tools: ToolLike[]): Record<string, ToolLike> {
+  private convertToMastraTools(tools: MastraTool[]): Record<string, MastraTool> {
     // Convert to Mastra's tool format (object with tool IDs as keys)
     return Object.fromEntries(
       tools.map(t => [t.id, t])
