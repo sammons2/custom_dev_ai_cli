@@ -30,9 +30,7 @@ export const bashTool = createTool({
     try {
       const { stdout, stderr } = await execAsync(command, {
         cwd: process.cwd(),
-        timeout,
-        maxBuffer: 1024 * 1024 * 10, // 10MB buffer
-        shell: '/bin/bash'
+        timeout
       });
 
       return {

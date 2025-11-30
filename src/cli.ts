@@ -8,7 +8,6 @@ import { CLIApp } from './cli/cli-app.js';
 import { readFileTool } from './tools/read-file.js';
 import { writeFileTool } from './tools/write-file.js';
 import { bashTool } from './tools/bash.js';
-import { createReadLargeFileTool } from './tools/read-large-file.js';
 import { createInterface } from 'node:readline/promises';
 import { mkdir } from 'node:fs/promises';
 import { Memory } from '@mastra/memory';
@@ -66,12 +65,10 @@ async function main() {
   });
   const memory = new Memory({ storage });
 
-  // Create tools that need config
-  const readLargeFileTool = createReadLargeFileTool(config.llm);
 
   // Load resources in parallel
   const [builtInTools, dynamicTools, context] = await Promise.all([
-    Promise.resolve([readFileTool, writeFileTool, bashTool, readLargeFileTool]),
+    Promise.resolve([readFileTool, writeFileTool, bashTool]),
     toolLoader.loadAll(),
     contextLoader.load()
   ]);

@@ -18,7 +18,6 @@ export { MCPLoader } from './config/mcp-loader.js';
 export { readFileTool } from './tools/read-file.js';
 export { writeFileTool } from './tools/write-file.js';
 export { bashTool } from './tools/bash.js';
-export { createReadLargeFileTool } from './tools/read-large-file.js';
 export { ToolLoader } from './tools/tool-loader.js';
 export { ToolCompiler } from './tools/tool-compiler.js';
 

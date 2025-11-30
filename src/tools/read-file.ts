@@ -106,7 +106,7 @@ export const readFileTool = createTool({
             // File too large - return message directing to read-large-file
             results.push({
               path: filePath,
-              content: `File "${filePath}" is too large (${tokenCount} tokens). Use the "read-large-file" tool with your intent/question to query this file.`,
+              content: `File "${filePath}" is too large (${tokenCount} tokens). Use bash or alternative methods to inspect the file.`,
               encoding: 'utf8' as const,
               tokenCount,
               tooLarge: true,
