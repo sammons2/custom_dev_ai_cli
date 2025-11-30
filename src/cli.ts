@@ -3,7 +3,7 @@ import { ConfigLoader } from './config/config-loader.js';
 import { ToolCompiler } from './tools/tool-compiler.js';
 import { ToolLoader } from './tools/tool-loader.js';
 import { ContextLoader } from './knowledge/context-loader.js';
-import { AgentFactory } from './agent/agent-factory.js';
+import { PipelineOrchestrator } from './pipeline/pipeline-orchestrator.js';
 import { CLIApp } from './cli/cli-app.js';
 import { readFileTool } from './tools/read-file.js';
 import { writeFileTool } from './tools/write-file.js';
@@ -74,17 +74,13 @@ async function main() {
   const memory = new Memory({ storage });
 
   // Load resources in parallel
-  const [builtInTools, dynamicTools, context] = await Promise.all([
-    Promise.resolve([readFileTool, writeFileTool, bashTool]),
-    toolLoader.loadAll(),
-    contextLoader.load(),
-  ]);
+  const [dynamicTools, context] = await Promise.all([toolLoader.loadAll(), contextLoader.load()]);
 
-  // Combine built-in tools (Mastra) with dynamic tools (custom ToolDefinition)
-  const allTools = [...builtInTools, ...dynamicTools];
+  // All tools for executor
+  const allTools = [readFileTool, writeFileTool, bashTool, ...dynamicTools];
 
-  // Create agent factory
-  const agentFactory = new AgentFactory(config, allTools, context, memory);
+  // Create pipeline orchestrator
+  const pipeline = new PipelineOrchestrator(config, allTools, context, memory);
 
   // Create CLI app
   const reader = createInterface({
@@ -92,7 +88,7 @@ async function main() {
     output: process.stdout,
   });
 
-  const app = new CLIApp(config, agentFactory, memory, reader, allTools);
+  const app = new CLIApp(config, pipeline, memory, reader, allTools);
 
   // Start application
   try {

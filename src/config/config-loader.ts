@@ -33,6 +33,9 @@ export class ConfigLoader {
       };
     }
 
+    // Parse thinking config
+    const thinking = this.parseThinkingConfig(envVars);
+
     return {
       success: true,
       config: {
@@ -44,7 +47,30 @@ export class ConfigLoader {
           apiKey: envVars.LLM_API_KEY,
         },
         maxTokens: envVars.LLM_MAX_TOKENS ? parseInt(envVars.LLM_MAX_TOKENS, 10) : undefined,
+        debug: envVars.DEBUG === '1' || envVars.DEBUG?.toLowerCase() === 'true',
+        thinking,
       },
+    };
+  }
+
+  private static parseThinkingConfig(
+    envVars: Record<string, string>
+  ): AppConfig['thinking'] | undefined {
+    const reasoningEffort = envVars.REASONING_EFFORT as 'low' | 'medium' | 'high' | undefined;
+    const thinkingBudget = envVars.THINKING_BUDGET
+      ? parseInt(envVars.THINKING_BUDGET, 10)
+      : undefined;
+
+    if (!reasoningEffort && !thinkingBudget) {
+      return undefined;
+    }
+
+    return {
+      reasoningEffort:
+        reasoningEffort && ['low', 'medium', 'high'].includes(reasoningEffort)
+          ? reasoningEffort
+          : undefined,
+      thinkingBudget: thinkingBudget && thinkingBudget >= 1024 ? thinkingBudget : undefined,
     };
   }
 
