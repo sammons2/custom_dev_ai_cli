@@ -3,7 +3,7 @@ import { ConfigLoader } from './config/config-loader.js';
 import { ToolCompiler } from './tools/tool-compiler.js';
 import { ToolLoader } from './tools/tool-loader.js';
 import { ContextLoader } from './knowledge/context-loader.js';
-import { AgentFactory } from './agent/agent-factory.js';
+import { PipelineOrchestrator } from './pipeline/pipeline-orchestrator.js';
 import { CLIApp } from './cli/cli-app.js';
 import { readFileTool } from './tools/read-file.js';
 import { writeFileTool } from './tools/write-file.js';
@@ -22,24 +22,32 @@ async function main() {
   }
 
   if (args.includes('--help') || args.includes('-h')) {
-    console.log('Custom Dev AI CLI - AI-powered developer assistant');
-    console.log('\nUsage: custom-dev-ai-cli [options]');
-    console.log('\nOptions:');
-    console.log('  -v, --version    Show version');
-    console.log('  -h, --help       Show help');
-    console.log('\nInteractive commands:');
-    console.log('  /help            Show available commands');
-    console.log('  /save <name>     Save current session');
-    console.log('  /load <name>     Load a saved session');
-    console.log('  /list            List saved sessions');
-    console.log('  /clear           Clear current session');
-    console.log('  /tools           List available tools');
-    console.log('  /exit            Exit the program');
-    console.log('\nConfiguration:');
-    console.log(`  Config directory: ~/.custom_dev_ai_cli/`);
-    console.log('  Create .env file with LLM settings');
-    console.log('  Add context files to ./context/');
-    console.log('  Add custom tools to ./tools/');
+    console.log(
+      [
+        'Custom Dev AI CLI - AI-powered developer assistant',
+        '',
+        'Usage: custom-dev-ai-cli [options]',
+        '',
+        'Options:',
+        '  -v, --version    Show version',
+        '  -h, --help       Show help',
+        '',
+        'Interactive commands:',
+        '  /help            Show available commands',
+        '  /save <name>     Save current session',
+        '  /load <name>     Load a saved session',
+        '  /list            List saved sessions',
+        '  /clear           Clear current session',
+        '  /tools           List available tools',
+        '  /exit            Exit the program',
+        '',
+        'Configuration:',
+        '  Config directory: ~/.custom_dev_ai_cli/',
+        '  Create .env file with LLM settings',
+        '  Add context files to ./context/',
+        '  Add custom tools to ./tools/',
+      ].join('\n')
+    );
     return;
   }
 
@@ -66,17 +74,13 @@ async function main() {
   const memory = new Memory({ storage });
 
   // Load resources in parallel
-  const [builtInTools, dynamicTools, context] = await Promise.all([
-    Promise.resolve([readFileTool, writeFileTool, bashTool]),
-    toolLoader.loadAll(),
-    contextLoader.load(),
-  ]);
+  const [dynamicTools, context] = await Promise.all([toolLoader.loadAll(), contextLoader.load()]);
 
-  // Combine built-in tools (Mastra) with dynamic tools (custom ToolDefinition)
-  const allTools = [...builtInTools, ...dynamicTools];
+  // All tools for executor
+  const allTools = [readFileTool, writeFileTool, bashTool, ...dynamicTools];
 
-  // Create agent factory
-  const agentFactory = new AgentFactory(config, allTools, context, memory);
+  // Create pipeline orchestrator
+  const pipeline = new PipelineOrchestrator(config, allTools, context, memory);
 
   // Create CLI app
   const reader = createInterface({
@@ -84,7 +88,7 @@ async function main() {
     output: process.stdout,
   });
 
-  const app = new CLIApp(config, agentFactory, memory, reader, allTools);
+  const app = new CLIApp(config, pipeline, memory, reader, allTools);
 
   // Start application
   try {

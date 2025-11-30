@@ -27,5 +27,12 @@ export { ContextLoader } from './knowledge/context-loader.js';
 // Agent
 export { AgentFactory } from './agent/agent-factory.js';
 
+// Pipeline
+export * from './pipeline/types.js';
+export { PipelineOrchestrator } from './pipeline/pipeline-orchestrator.js';
+export { PipelineMessageFormatter } from './pipeline/pipeline-message-formatter.js';
+export { IntentRefinerFactory } from './pipeline/agents/intent-refiner-factory.js';
+export { ExecutorFactory } from './pipeline/agents/executor-factory.js';
+
 // CLI
 export { CLIApp } from './cli/cli-app.js';

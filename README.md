@@ -43,7 +43,7 @@ pnpm link --global
 Create `~/.custom_dev_ai_cli/.env`:
 
 ```env
-LLM_BASE_URL=https://localai.sammons.io/v1
+LLM_BASE_URL=http://<your-vllm-instance>/v1
 LLM_MODEL=open-ai/gpt-oss-20b
 LLM_API_KEY=not-needed
 ```
