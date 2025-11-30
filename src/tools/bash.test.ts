@@ -1,14 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { bashTool } from './bash.js';
+import type { ToolExecutionContext } from '@mastra/core/tools';
+import { RuntimeContext } from '@mastra/core/runtime-context';
+import type { z } from 'zod';
 
 // Suppress console.log during tests
 vi.spyOn(console, 'log').mockImplementation(() => {});
 
+// Input type matching bash tool
+type BashInput = { command: string; timeout?: number };
+type BashSchema = z.ZodObject<{ command: z.ZodString; timeout: z.ZodOptional<z.ZodNumber> }>;
+
 // Helper to create execution context with required runtimeContext
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const createContext = (context: { command: string; timeout?: number }): any => ({
+const createContext = (context: BashInput): ToolExecutionContext<BashSchema> => ({
   context,
-  runtimeContext: {},
+  runtimeContext: new RuntimeContext(),
 });
 
 describe('bashTool', () => {

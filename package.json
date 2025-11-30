@@ -46,7 +46,8 @@
     "check": "pnpm lint && pnpm format:check && pnpm type-check && pnpm test",
     "cli": "NODE_OPTIONS='--experimental-sqlite --no-warnings=ExperimentalWarning' node dist/cli.mjs",
     "validate": "pnpm attw --pack . && pnpm publint",
-    "prepublishOnly": "pnpm run build && pnpm run type-check && pnpm run validate"
+    "prepublishOnly": "pnpm run build && pnpm run type-check && pnpm run validate",
+    "prepare": "husky"
   },
   "keywords": [
     "cli",
@@ -64,6 +65,8 @@
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^16.5.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7",
     "prettier": "^3.7.3",
     "publint": "^0.2.12",
     "tsup": "^8.5.1",
@@ -79,5 +82,11 @@
     "esbuild": "^0.27.0",
     "gpt-tokenizer": "^3.4.0",
     "zod": "^3.25.76"
+  },
+  "lint-staged": {
+    "src/**/*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ]
   }
 }

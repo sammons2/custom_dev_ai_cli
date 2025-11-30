@@ -2,18 +2,25 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { writeFileTool } from './write-file.js';
 import { readFile, mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { ToolExecutionContext } from '@mastra/core/tools';
+import { RuntimeContext } from '@mastra/core/runtime-context';
+import type { z } from 'zod';
 
 // Suppress console.log during tests
 vi.spyOn(console, 'log').mockImplementation(() => {});
 
+// Input type matching write-file tool
+type WriteFileInput = { filePath: string; content: string; encoding?: 'utf8' | 'base64' };
+type WriteFileSchema = z.ZodObject<{
+  filePath: z.ZodString;
+  content: z.ZodString;
+  encoding: z.ZodOptional<z.ZodEnum<['utf8', 'base64']>>;
+}>;
+
 // Helper to create execution context with required runtimeContext
-const createContext = (context: {
-  filePath: string;
-  content: string;
-  encoding?: 'utf8' | 'base64';
-}): any => ({
+const createContext = (context: WriteFileInput): ToolExecutionContext<WriteFileSchema> => ({
   context,
-  runtimeContext: {},
+  runtimeContext: new RuntimeContext(),
 });
 
 describe('writeFileTool', () => {

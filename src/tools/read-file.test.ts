@@ -2,15 +2,21 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { readFileTool } from './read-file.js';
 import { writeFile, mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { ToolExecutionContext } from '@mastra/core/tools';
+import { RuntimeContext } from '@mastra/core/runtime-context';
+import type { z } from 'zod';
 
 // Suppress console.log during tests
 vi.spyOn(console, 'log').mockImplementation(() => {});
 
+// Input type matching read-file tool
+type ReadFileInput = { filePaths: string[] };
+type ReadFileSchema = z.ZodObject<{ filePaths: z.ZodArray<z.ZodString> }>;
+
 // Helper to create execution context with required runtimeContext
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const createContext = (context: { filePaths: string[] }): any => ({
+const createContext = (context: ReadFileInput): ToolExecutionContext<ReadFileSchema> => ({
   context,
-  runtimeContext: {},
+  runtimeContext: new RuntimeContext(),
 });
 
 describe('readFileTool', () => {

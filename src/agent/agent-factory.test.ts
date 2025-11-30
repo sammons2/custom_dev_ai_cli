@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { AgentFactory } from './agent-factory.js';
 import type { AppConfig } from '../config/types.js';
 import type { MastraTool } from '../tools/types.js';
+import { Memory } from '@mastra/memory';
+import { LibSQLStore } from '@mastra/libsql';
 
 // Mock Mastra Agent as a class
 vi.mock('@mastra/core/agent', () => ({
@@ -112,13 +114,13 @@ describe('AgentFactory', () => {
     });
 
     it('passes memory to agent when provided', () => {
-      const mockMemory = { storage: {} };
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const factory = new AgentFactory(mockConfig, mockTools, '', mockMemory as any);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const agent = factory.create() as any;
+      const memory = new Memory({
+        storage: new LibSQLStore({ url: ':memory:' }),
+      });
+      const factory = new AgentFactory(mockConfig, mockTools, '', memory);
+      const agent = factory.create() as { memory?: Memory };
 
-      expect(agent.memory).toBe(mockMemory);
+      expect(agent.memory).toBe(memory);
     });
   });
 });
