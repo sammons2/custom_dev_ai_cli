@@ -22,24 +22,32 @@ async function main() {
   }
 
   if (args.includes('--help') || args.includes('-h')) {
-    console.log('Custom Dev AI CLI - AI-powered developer assistant');
-    console.log('\nUsage: custom-dev-ai-cli [options]');
-    console.log('\nOptions:');
-    console.log('  -v, --version    Show version');
-    console.log('  -h, --help       Show help');
-    console.log('\nInteractive commands:');
-    console.log('  /help            Show available commands');
-    console.log('  /save <name>     Save current session');
-    console.log('  /load <name>     Load a saved session');
-    console.log('  /list            List saved sessions');
-    console.log('  /clear           Clear current session');
-    console.log('  /tools           List available tools');
-    console.log('  /exit            Exit the program');
-    console.log('\nConfiguration:');
-    console.log(`  Config directory: ~/.custom_dev_ai_cli/`);
-    console.log('  Create .env file with LLM settings');
-    console.log('  Add context files to ./context/');
-    console.log('  Add custom tools to ./tools/');
+    console.log(
+      [
+        'Custom Dev AI CLI - AI-powered developer assistant',
+        '',
+        'Usage: custom-dev-ai-cli [options]',
+        '',
+        'Options:',
+        '  -v, --version    Show version',
+        '  -h, --help       Show help',
+        '',
+        'Interactive commands:',
+        '  /help            Show available commands',
+        '  /save <name>     Save current session',
+        '  /load <name>     Load a saved session',
+        '  /list            List saved sessions',
+        '  /clear           Clear current session',
+        '  /tools           List available tools',
+        '  /exit            Exit the program',
+        '',
+        'Configuration:',
+        '  Config directory: ~/.custom_dev_ai_cli/',
+        '  Create .env file with LLM settings',
+        '  Add context files to ./context/',
+        '  Add custom tools to ./tools/',
+      ].join('\n')
+    );
     return;
   }
 
