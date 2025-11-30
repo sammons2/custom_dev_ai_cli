@@ -7,17 +7,18 @@ const execAsync = promisify(exec);
 
 export const bashTool = createTool({
   id: 'bash',
-  description: 'Execute shell commands in the current working directory. Returns stdout, stderr, and exit code.',
+  description:
+    'Execute shell commands in the current working directory. Returns stdout, stderr, and exit code.',
   inputSchema: z.object({
     command: z.string().describe('Shell command to execute'),
-    timeout: z.number().optional().describe('Timeout in milliseconds (default: 30000)')
+    timeout: z.number().optional().describe('Timeout in milliseconds (default: 30000)'),
   }),
   outputSchema: z.object({
     success: z.boolean(),
     stdout: z.string(),
     stderr: z.string(),
     exitCode: z.number().optional(),
-    error: z.string().optional()
+    error: z.string().optional(),
   }),
   execute: async ({ context }) => {
     const { command, timeout = 30000 } = context;
@@ -30,14 +31,14 @@ export const bashTool = createTool({
     try {
       const { stdout, stderr } = await execAsync(command, {
         cwd: process.cwd(),
-        timeout
+        timeout,
       });
 
       return {
         success: true,
         stdout: stdout || '',
         stderr: stderr || '',
-        exitCode: 0
+        exitCode: 0,
       };
     } catch (error: unknown) {
       const err = error as { stdout?: string; stderr?: string; code?: number; message: string };
@@ -46,8 +47,8 @@ export const bashTool = createTool({
         stdout: err.stdout || '',
         stderr: err.stderr || '',
         exitCode: err.code,
-        error: err.message
+        error: err.message,
       };
     }
-  }
+  },
 });

@@ -13,7 +13,7 @@ function validatePath(filePath: string): { valid: boolean; error?: string } {
   if (relativePath.startsWith('..') || resolve(relativePath) === relativePath) {
     return {
       valid: false,
-      error: 'File path must be within current working directory'
+      error: 'File path must be within current working directory',
     };
   }
 
@@ -22,18 +22,19 @@ function validatePath(filePath: string): { valid: boolean; error?: string } {
 
 export const writeFileTool = createTool({
   id: 'write-file',
-  description: 'Write content to a file in the current working directory. Automatically creates parent directories and overwrites existing files.',
+  description:
+    'Write content to a file in the current working directory. Automatically creates parent directories and overwrites existing files.',
   inputSchema: z.object({
     filePath: z.string().describe('Path to write file (relative to CWD)'),
     content: z.string().describe('Content to write'),
-    encoding: z.enum(['utf8', 'base64']).optional().describe('Encoding of content (default: utf8)')
+    encoding: z.enum(['utf8', 'base64']).optional().describe('Encoding of content (default: utf8)'),
   }),
   outputSchema: z.object({
     success: z.boolean(),
     path: z.string(),
-    error: z.string().optional()
+    error: z.string().optional(),
   }),
-  execute: async ({ context, writer }) => {
+  execute: async ({ context, writer: _writer }) => {
     const { filePath, content, encoding = 'utf8' } = context;
 
     // Render the action
@@ -47,7 +48,7 @@ export const writeFileTool = createTool({
       return {
         success: false,
         path: filePath,
-        error: validation.error
+        error: validation.error,
       };
     }
 
@@ -70,14 +71,14 @@ export const writeFileTool = createTool({
 
       return {
         success: true,
-        path: filePath
+        path: filePath,
       };
     } catch (error) {
       return {
         success: false,
         path: filePath,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : 'Unknown error',
       };
     }
-  }
+  },
 });

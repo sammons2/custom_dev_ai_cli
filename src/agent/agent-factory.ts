@@ -18,15 +18,13 @@ export class AgentFactory {
       instructions,
       model: this.config.llm,
       tools: this.convertToMastraTools(this.tools),
-      memory: this.memory
+      memory: this.memory,
     });
   }
 
   private buildInstructions(): string {
     // Generate tool list for instructions
-    const toolList = this.tools
-      .map(t => `- ${t.id}: ${t.description}`)
-      .join('\n');
+    const toolList = this.tools.map((t) => `- ${t.id}: ${t.description}`).join('\n');
 
     const baseInstructions = `You are a developer assistant with access to tools. You MUST use these tools to complete tasks - do NOT make up or hallucinate file contents, command outputs, or other information.
 
@@ -55,8 +53,6 @@ ${toolList}
 
   private convertToMastraTools(tools: MastraTool[]): Record<string, MastraTool> {
     // Convert to Mastra's tool format (object with tool IDs as keys)
-    return Object.fromEntries(
-      tools.map(t => [t.id, t])
-    );
+    return Object.fromEntries(tools.map((t) => [t.id, t]));
   }
 }

@@ -61,16 +61,15 @@ async function main() {
 
   // Initialize memory with LibSQL storage
   const storage = new LibSQLStore({
-    url: `file:${config.configDir}/memory.db`
+    url: `file:${config.configDir}/memory.db`,
   });
   const memory = new Memory({ storage });
-
 
   // Load resources in parallel
   const [builtInTools, dynamicTools, context] = await Promise.all([
     Promise.resolve([readFileTool, writeFileTool, bashTool]),
     toolLoader.loadAll(),
-    contextLoader.load()
+    contextLoader.load(),
   ]);
 
   // Combine built-in tools (Mastra) with dynamic tools (custom ToolDefinition)
@@ -82,7 +81,7 @@ async function main() {
   // Create CLI app
   const reader = createInterface({
     input: process.stdin,
-    output: process.stdout
+    output: process.stdout,
   });
 
   const app = new CLIApp(config, agentFactory, memory, reader, allTools);

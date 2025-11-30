@@ -1,6 +1,6 @@
 import * as esbuild from 'esbuild';
 import { mkdir } from 'node:fs/promises';
-import { join, dirname, basename } from 'node:path';
+import { join, basename } from 'node:path';
 import { tmpdir } from 'node:os';
 
 export class ToolCompiler {
@@ -29,12 +29,14 @@ export class ToolCompiler {
         target: 'node24',
         outfile: outFile,
         sourcemap: false,
-        minify: false
+        minify: false,
       });
 
       return outFile;
     } catch (error) {
-      throw new Error(`Failed to compile tool ${filePath}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to compile tool ${filePath}: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 }

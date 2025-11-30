@@ -3,36 +3,34 @@ import { join } from 'node:path';
 import { APP_NAME, getConfigDir } from './constants.js';
 import type { AppConfig } from './types.js';
 
-
-
 export class ConfigLoader {
   // Pure function, no state
-  static load(): { success: true, config: AppConfig } | { success: false, message: string } {
+  static load(): { success: true; config: AppConfig } | { success: false; message: string } {
     // Load env files with precedence
     const envVars = this.loadEnvFiles();
     if (!envVars.LLM_PROVIDER_ID) {
       return {
         success: false,
-        message: `Missing LLM_PROVIDER_ID such as vllm or openai`
-      }
+        message: `Missing LLM_PROVIDER_ID such as vllm or openai`,
+      };
     }
     if (!envVars.LLM_BASE_URL) {
       return {
         success: false,
-        message: `Missing LLM_BASE_URL`
-      }
+        message: `Missing LLM_BASE_URL`,
+      };
     }
     if (!envVars.LLM_MODEL) {
       return {
         success: false,
-        message: `Missing LLM_MODEL`
-      }
+        message: `Missing LLM_MODEL`,
+      };
     }
     if (!envVars.LLM_API_KEY) {
       return {
         success: false,
-        message: `Missing LLM_API_KEY`
-      }
+        message: `Missing LLM_API_KEY`,
+      };
     }
 
     return {
@@ -43,10 +41,10 @@ export class ConfigLoader {
         llm: {
           id: `${envVars.LLM_PROVIDER_ID}/${envVars.LLM_MODEL}`,
           url: envVars.LLM_BASE_URL,
-          apiKey: envVars.LLM_API_KEY
+          apiKey: envVars.LLM_API_KEY,
         },
-        maxTokens: envVars.LLM_MAX_TOKENS ? parseInt(envVars.LLM_MAX_TOKENS, 10) : undefined
-      }
+        maxTokens: envVars.LLM_MAX_TOKENS ? parseInt(envVars.LLM_MAX_TOKENS, 10) : undefined,
+      },
     };
   }
 
@@ -102,15 +100,17 @@ export class ConfigLoader {
           let value = match[2].trim();
 
           // Remove quotes if present
-          if ((value.startsWith('"') && value.endsWith('"')) ||
-              (value.startsWith("'") && value.endsWith("'"))) {
+          if (
+            (value.startsWith('"') && value.endsWith('"')) ||
+            (value.startsWith("'") && value.endsWith("'"))
+          ) {
             value = value.slice(1, -1);
           }
 
           envVars[key] = value;
         }
       }
-    } catch (error) {
+    } catch {
       // Silently ignore file read errors
       console.warn(`Warning: Could not parse ${path}`);
     }

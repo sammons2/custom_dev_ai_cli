@@ -67,14 +67,14 @@ export class ContextLoader {
             files.push({
               path: fullPath,
               relativePath,
-              content
+              content,
             });
           } catch (error) {
             console.warn(`Warning: Could not read context file ${fullPath}: ${error}`);
           }
         }
       }
-    } catch (error) {
+    } catch {
       // Silently skip directories we can't read
     }
 
@@ -86,7 +86,7 @@ export class ContextLoader {
       return '';
     }
 
-    const sections = files.map(file => {
+    const sections = files.map((file) => {
       return `File: ${file.relativePath}\n---\n${file.content}\n---`;
     });
 

@@ -24,9 +24,7 @@ export class ToolLoader {
       const toolFiles = await this.scanToolFiles(toolsDir);
 
       // Compile and load tools
-      const tools = await Promise.all(
-        toolFiles.map(f => this.loadTool(f))
-      );
+      const tools = await Promise.all(toolFiles.map((f) => this.loadTool(f)));
 
       // Filter out nulls (failed loads)
       return tools.filter((t): t is MastraTool => t !== null);
@@ -40,11 +38,11 @@ export class ToolLoader {
     try {
       const entries = await readdir(toolsDir, { withFileTypes: true });
       const toolFiles = entries
-        .filter(entry => entry.isFile() && entry.name.endsWith('.ts'))
-        .map(entry => join(toolsDir, entry.name));
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
+        .map((entry) => join(toolsDir, entry.name));
 
       return toolFiles;
-    } catch (error) {
+    } catch {
       return [];
     }
   }
@@ -55,7 +53,7 @@ export class ToolLoader {
       const compiledPath = await this.compiler.compile(filePath);
 
       // Dynamic import returns unknown, need to validate
-      const module = await import(compiledPath) as { tool?: unknown };
+      const module = (await import(compiledPath)) as { tool?: unknown };
 
       // Validate tool export
       if (!module.tool) {
@@ -85,9 +83,6 @@ export class ToolLoader {
     const t = tool as Partial<MastraTool>;
 
     // Mastra tools created with createTool have id and description
-    return (
-      typeof t.id === 'string' &&
-      typeof t.description === 'string'
-    );
+    return typeof t.id === 'string' && typeof t.description === 'string';
   }
 }

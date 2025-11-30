@@ -9,11 +9,32 @@ const MAX_TOKENS = 8000;
 // Detect if a file is binary based on extension
 function isBinaryFile(filePath: string): boolean {
   const binaryExtensions = [
-    '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.ico', '.webp',
-    '.mp3', '.wav', '.ogg', '.mp4', '.avi', '.mov',
-    '.pdf', '.zip', '.tar', '.gz', '.7z',
-    '.exe', '.dll', '.so', '.dylib',
-    '.woff', '.woff2', '.ttf', '.eot'
+    '.png',
+    '.jpg',
+    '.jpeg',
+    '.gif',
+    '.bmp',
+    '.ico',
+    '.webp',
+    '.mp3',
+    '.wav',
+    '.ogg',
+    '.mp4',
+    '.avi',
+    '.mov',
+    '.pdf',
+    '.zip',
+    '.tar',
+    '.gz',
+    '.7z',
+    '.exe',
+    '.dll',
+    '.so',
+    '.dylib',
+    '.woff',
+    '.woff2',
+    '.ttf',
+    '.eot',
   ];
 
   const ext = filePath.toLowerCase().substring(filePath.lastIndexOf('.'));
@@ -30,7 +51,7 @@ function validatePath(filePath: string): { valid: boolean; error?: string } {
   if (relativePath.startsWith('..') || resolve(relativePath) === relativePath) {
     return {
       valid: false,
-      error: 'File path must be within current working directory'
+      error: 'File path must be within current working directory',
     };
   }
 
@@ -39,20 +60,23 @@ function validatePath(filePath: string): { valid: boolean; error?: string } {
 
 export const readFileTool = createTool({
   id: 'read-file',
-  description: 'Read one or more files from the current working directory. Supports text and binary files. For large files (>8000 tokens), use read-large-file tool instead.',
+  description:
+    'Read one or more files from the current working directory. Supports text and binary files. For large files (>8000 tokens), use read-large-file tool instead.',
   inputSchema: z.object({
-    filePaths: z.array(z.string()).describe('Array of file paths to read (relative to CWD)')
+    filePaths: z.array(z.string()).describe('Array of file paths to read (relative to CWD)'),
   }),
   outputSchema: z.object({
-    files: z.array(z.object({
-      path: z.string(),
-      content: z.string(),
-      encoding: z.enum(['utf8', 'base64']),
-      tokenCount: z.number(),
-      tooLarge: z.boolean(),
-      success: z.boolean(),
-      error: z.string().optional()
-    }))
+    files: z.array(
+      z.object({
+        path: z.string(),
+        content: z.string(),
+        encoding: z.enum(['utf8', 'base64']),
+        tokenCount: z.number(),
+        tooLarge: z.boolean(),
+        success: z.boolean(),
+        error: z.string().optional(),
+      })
+    ),
   }),
   execute: async ({ context }) => {
     const { filePaths } = context;
@@ -76,7 +100,7 @@ export const readFileTool = createTool({
           tokenCount: 0,
           tooLarge: false,
           success: false,
-          error: validation.error
+          error: validation.error,
         });
         continue;
       }
@@ -95,7 +119,7 @@ export const readFileTool = createTool({
             encoding: 'base64' as const,
             tokenCount: 0, // Token count not applicable for binary
             tooLarge: false,
-            success: true
+            success: true,
           });
         } else {
           // Read as UTF-8 text
@@ -110,7 +134,7 @@ export const readFileTool = createTool({
               encoding: 'utf8' as const,
               tokenCount,
               tooLarge: true,
-              success: true
+              success: true,
             });
           } else {
             results.push({
@@ -119,7 +143,7 @@ export const readFileTool = createTool({
               encoding: 'utf8' as const,
               tokenCount,
               tooLarge: false,
-              success: true
+              success: true,
             });
           }
         }
@@ -131,11 +155,11 @@ export const readFileTool = createTool({
           tokenCount: 0,
           tooLarge: false,
           success: false,
-          error: error instanceof Error ? error.message : 'Unknown error'
+          error: error instanceof Error ? error.message : 'Unknown error',
         });
       }
     }
 
     return { files: results };
-  }
+  },
 });

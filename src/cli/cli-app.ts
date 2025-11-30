@@ -112,13 +112,13 @@ export class CLIApp {
     try {
       const generateOptions: Parameters<NonNullable<typeof this.agent>['generate']>[1] = {
         threadId: this.currentThreadId ?? 'default',
-        resourceId: this.resourceId
+        resourceId: this.resourceId,
       };
 
       // Add maxOutputTokens if configured
       if (this.config.maxTokens) {
         generateOptions.modelSettings = {
-          maxOutputTokens: this.config.maxTokens
+          maxOutputTokens: this.config.maxTokens,
         };
       }
 
@@ -133,21 +133,23 @@ export class CLIApp {
     try {
       const thread = await this.memory.createThread({
         resourceId: this.resourceId,
-        title: name
+        title: name,
       });
       this.currentThreadId = thread.id;
       console.log(`Session saved: ${name}`);
     } catch (error) {
-      console.error(`Failed to save session: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error(
+        `Failed to save session: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
   private async loadSession(name: string): Promise<void> {
     try {
       const threads = await this.memory.getThreadsByResourceId({
-        resourceId: this.resourceId
+        resourceId: this.resourceId,
       });
-      const found = threads.find(t => t.title === name);
+      const found = threads.find((t) => t.title === name);
       if (found) {
         this.currentThreadId = found.id;
         console.log(`Loaded session: ${name}`);
@@ -155,14 +157,16 @@ export class CLIApp {
         console.log(`Session not found: ${name}`);
       }
     } catch (error) {
-      console.error(`Failed to load session: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error(
+        `Failed to load session: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
   private async listSessions(): Promise<void> {
     try {
       const threads = await this.memory.getThreadsByResourceId({
-        resourceId: this.resourceId
+        resourceId: this.resourceId,
       });
       if (threads.length === 0) {
         console.log('No saved sessions');
@@ -174,7 +178,9 @@ export class CLIApp {
         console.log();
       }
     } catch (error) {
-      console.error(`Failed to list sessions: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error(
+        `Failed to list sessions: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 

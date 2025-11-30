@@ -1,4 +1,4 @@
-import { OpenAICompatibleConfig } from "@mastra/core";
+import { OpenAICompatibleConfig } from '@mastra/core';
 
 export interface AppConfig {
   appName: string;

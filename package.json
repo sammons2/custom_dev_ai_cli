@@ -37,7 +37,13 @@
     "dev:watch": "NODE_OPTIONS='--experimental-sqlite' tsx watch src/cli.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "type-check": "tsc --noEmit",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "format": "prettier --write src/",
+    "format:check": "prettier --check src/",
+    "check": "pnpm lint && pnpm format:check && pnpm type-check && pnpm test",
     "cli": "NODE_OPTIONS='--experimental-sqlite --no-warnings=ExperimentalWarning' node dist/cli.mjs",
     "validate": "pnpm attw --pack . && pnpm publint",
     "prepublishOnly": "pnpm run build && pnpm run type-check && pnpm run validate"
@@ -53,11 +59,17 @@
   "license": "MIT",
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.0",
+    "@eslint/js": "^9.39.1",
     "@types/node": "^24.10.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.3",
     "publint": "^0.2.12",
     "tsup": "^8.5.1",
     "tsx": "^4.0.0",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0",
     "vitest": "^4.0.8"
   },
   "dependencies": {
